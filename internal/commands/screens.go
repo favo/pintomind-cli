@@ -15,13 +15,21 @@ type ScreenChannel struct {
 }
 
 type Screen struct {
-	ID            int            `json:"id"`
-	Name          string         `json:"name"`
-	Online        bool           `json:"online"`
-	OnlineSince   string         `json:"online_since"`
-	OfflineSince  string         `json:"offline_since"`
-	LastStartupAt string         `json:"last_startup_at"`
-	Channel       *ScreenChannel `json:"channel"`
+	ID            int             `json:"id"`
+	Name          string          `json:"name"`
+	Online        bool            `json:"online"`
+	OnlineSince   string          `json:"online_since"`
+	OfflineSince  string          `json:"offline_since"`
+	LastStartupAt string          `json:"last_startup_at"`
+	Channel       *ScreenChannel  `json:"channel"`
+	Current       *CurrentChannel `json:"current_channel"`
+}
+
+type CurrentChannel struct {
+	ID    int    `json:"id"`
+	Name  string `json:"name"`
+	Mode  string `json:"mode"`
+	Until string `json:"until"`
 }
 
 // screenTableHeaders and screenTableRows render the shared screen list/watch table.
@@ -47,9 +55,32 @@ func screenTableRows(items []Screen) [][]string {
 		if s.Channel != nil {
 			ch = fmt.Sprintf("%s (%d)", s.Channel.Name, s.Channel.ID)
 		}
+		if note := currentChannelNote(s.Current, time.Now()); note != "" {
+			ch += "; " + note
+		}
 		rows[i] = []string{strconv.Itoa(s.ID), s.Name, status, startup, ch}
 	}
 	return rows
+}
+
+func currentChannelNote(c *CurrentChannel, now time.Time) string {
+	if c == nil || c.Mode == "" || c.Mode == "standard" {
+		return ""
+	}
+	name := c.Name
+	if c.ID > 0 {
+		name = fmt.Sprintf("%s (%d)", c.Name, c.ID)
+	}
+	detail := c.Mode
+	if t, err := time.Parse(time.RFC3339, c.Until); err == nil {
+		t = t.In(now.Location())
+		layout := "Jan 2 15:04"
+		if y, m, d := t.Date(); y == now.Year() && m == now.Month() && d == now.Day() {
+			layout = "15:04"
+		}
+		detail += " until " + t.Format(layout)
+	}
+	return fmt.Sprintf("now %s, %s", name, detail)
 }
 
 // durationSince parses an API timestamp and returns the elapsed time.

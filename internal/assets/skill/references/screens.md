@@ -9,11 +9,11 @@ pintomind screens connect <code>                  # connect a new screen using t
 pintomind screens connect <code> --channel-id 17  # ...and show a channel immediately
 pintomind screens connect <code> --name "Lobby" --notes "Reception desk"  # ...with name and notes
 pintomind screens update <id> --name "Lobby" --notes "Reception desk"     # rename / set notes (empty --notes clears)
-pintomind screens list
+pintomind screens list                   # CHANNEL adds "now <channel>, scheduled|night|override until <time>" when the screen shows another channel than its standard one
 pintomind screens list --online
 pintomind screens list --offline
 pintomind screens list --page 2 --per-page 50
-pintomind screens show <id>
+pintomind screens show <id>              # current_channel: what it shows now (mode standard, scheduled, night or override; until)
 pintomind screens stats                  # online/offline counts
 pintomind screens watch                  # live-refresh every 5s (--interval N)
 pintomind screens wait-online <id>       # block until online (--timeout N)
@@ -34,7 +34,7 @@ pintomind screens reboot            [id|--ids ...|--all]
 pintomind screens clear-cache       [id|--ids ...|--all]
 pintomind screens upgrade-firmware  [id|--ids ...|--all]
 pintomind screens identify          [id|--ids ...|--all]
-pintomind screens toggle-night-mode [id|--ids ...|--all]   # --on / --off forces a state instead of toggling
+pintomind screens toggle-night-mode [id|--ids ...|--all]   # --on / --off forces a state instead of toggling; on = night mode as temporary channel until turned off, the channel schedule is left alone
 ```
 
 ### Remote control signals

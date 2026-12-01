@@ -35,6 +35,7 @@ pintomind resources create feed --url https://example.com/rss.xml --title "News"
 # Calendar resource (iCal/WebCal URL)
 pintomind resources create calendar --url https://cal.example.com/feed.ics --title "Events"
 pintomind resources create calendar --url webcal://cal.example.com/feed.ics --color "#FF5733"
+pintomind resources create calendar --url https://cal.example.com/feed.ics --private-events busy   # private events: hide (default), show, or busy (as Occupied)
 
 # External webpage (iframe, https only)
 pintomind resources create external-webpage --url https://dashboard.example.com --title "Dashboard"
@@ -81,6 +82,8 @@ pintomind schemas show post_plain     # includes x-variation-details: every grid
 Resource schema keys: `calendar`, `calendar_events`, `entur`, `external_image`, `external_webpage`, `feed`, `feed_items`, `html`, `location`, `qr_code`, `text`, `youtube`, `poster_page`.
 
 Post schema keys: `post_plain`, `post_image`, `post_video`, `post_youtube`, `post_iframe`, `post_calendar`, `post_clock`, `post_world_clock`, `post_counter`, `post_forecast`, `post_feed`, `post_entur`, `post_power_price`, `post_poster`, `post_time_schedule`.
+
+Screen schema keys: `screen_channel_schedule`, `channel_schedule_template`.
 
 Media box schema keys: `media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code`.
 
