@@ -15,3 +15,15 @@ func Host(baseURL string) string {
 	}
 	return strings.ToLower(u.Hostname())
 }
+
+// Generated per-host IDs that earlier versions stored; the backend took them over as pintomind-cli.
+var retiredClientIDs = map[string]bool{
+	"tzSgaAM46bAgS2Ej9lCaN8UhyASG74mNoptwAodM05o": true,
+}
+
+func ClientID(stored string) string {
+	if stored == "" || retiredClientIDs[stored] {
+		return DefaultClientID
+	}
+	return stored
+}

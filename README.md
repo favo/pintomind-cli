@@ -77,7 +77,7 @@ pintomind login --no-browser                           # print the login URL ins
 
 - **Tokens** are kept in the OS keychain (macOS Keychain, Secret Service on Linux, Windows Credential Manager). Without one they go in `config.json`, readable only by you (mode 0600). `connection show` says which.
 - **Refreshing** is automatic: an expired access token, or a 401 from the API, refreshes the login. Parallel `pintomind` processes share one refresh lock, so a rotated refresh token is never sent twice (which would revoke the login). A login lasts as long as it is used; after 90 days without use, or when it is revoked elsewhere, run `pintomind login` again.
-- **Client ID:** the CLI logs in as the OAuth client `pintomind-cli`, which has that ID on every server. `--client-id <id>` logs in with another client; pass it again on the next `login`.
+- **Client ID:** the CLI logs in as the OAuth client `pintomind-cli`, which has that ID on every server. `--client-id <id>` logs in with another client, which the connection then keeps. Connections saved with the generated develop ID switch to `pintomind-cli` by themselves.
 - `login` needs a browser on the same machine. Over SSH, in CI or in scripts, use an API key.
 
 ```bash
@@ -292,7 +292,10 @@ pintomind screens schedule set 42 --mode daily \
   --day-plan '[{"type":"channel","channel_id":12,"from_time":"08:00","to_time":"16:00"},{"type":"night","from_time":"22:00","to_time":"06:00"},{"type":"reboot","hour":4}]'
 pintomind screens schedule set 42 --mode weekly --week-plan @week.json   # blocks carry "wday": 0 (Sun) … 6 (Sat)
 pintomind screens schedule set 42 --template-id 3                        # apply and link a template
-pintomind screens schedule clear 42
+pintomind screens schedule add 42 --channel 12 --from 07:00 --to 09:30    # one block; --night, --reboot <hour>, --wday for the week plan
+pintomind screens schedule show 42 --json | pintomind screens schedule set --ids 43,44 --data -   # copy one screen's schedule
+pintomind screens schedule apply-template --ids 43,44 3
+pintomind screens schedule clear 42                                         # set, apply-template and clear take --ids / --all
 
 pintomind screens schedule templates list
 pintomind screens schedule templates create --name Office --mode daily --day-plan @day.json

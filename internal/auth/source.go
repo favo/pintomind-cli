@@ -24,7 +24,7 @@ type Source struct {
 }
 
 func NewSource(name string, d config.Domain) *Source {
-	return &Source{Name: name, BaseURL: d.BaseURL, ClientID: d.ClientID}
+	return &Source{Name: name, BaseURL: d.BaseURL, ClientID: ClientID(d.ClientID)}
 }
 
 func (s *Source) Token() (string, error) {

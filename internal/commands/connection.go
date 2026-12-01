@@ -192,7 +192,7 @@ func newConfigShowCmd() *cobra.Command {
 			fmt.Printf("Connection: %s\n", name)
 			fmt.Printf("URL:     %s\n", domain.BaseURL)
 			if domain.IsOAuth() {
-				fmt.Printf("Auth:    OAuth login (client %s)\n", domain.ClientID)
+				fmt.Printf("Auth:    OAuth login (client %s)\n", auth.ClientID(domain.ClientID))
 				fmt.Printf("Tokens:  %s\n", auth.StorageDescription(domain))
 				if acting := domain.ActingFor(); acting != "" {
 					fmt.Printf("Acts for: %s\n", acting)

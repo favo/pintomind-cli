@@ -65,7 +65,7 @@ API key connections ('connection add') keep working alongside.`,
 				return fmt.Errorf("connection %q is for %s; pick another --name for %s", name, existing.BaseURL, baseURL)
 			}
 			if clientID == "" {
-				clientID = auth.DefaultClientID
+				clientID = auth.ClientID(existing.ClientID)
 			}
 
 			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -192,7 +192,7 @@ func logoutConnection(name string, d config.Domain) error {
 		_ = auth.DeleteTokens(name)
 		return nil
 	}
-	revokeErr := auth.Revoke(context.Background(), d.BaseURL, d.ClientID, tokens.RefreshToken)
+	revokeErr := auth.Revoke(context.Background(), d.BaseURL, auth.ClientID(d.ClientID), tokens.RefreshToken)
 	if err := auth.DeleteTokens(name); err != nil {
 		return err
 	}
