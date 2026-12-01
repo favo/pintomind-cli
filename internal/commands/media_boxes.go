@@ -1,10 +1,11 @@
 package commands
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -38,6 +39,7 @@ func NewMediaBoxesCmd() *cobra.Command {
 	createCmd.AddCommand(newMediaBoxesCreateGifCmd())
 	createCmd.AddCommand(newMediaBoxesCreateUnsplashCmd())
 	createCmd.AddCommand(newMediaBoxesCreateQRCodeCmd())
+	createCmd.AddCommand(newMediaBoxesCreatePatternCmd())
 	cmd.AddCommand(createCmd)
 	cmd.AddCommand(newMediaBoxesUpdateCmd())
 	cmd.AddCommand(newMediaBoxesDeleteCmd())
@@ -46,6 +48,7 @@ func NewMediaBoxesCmd() *cobra.Command {
 		"gif":      "media_box_gif",
 		"icon":     "media_box_icon",
 		"media":    "media_box_image",
+		"pattern":  "media_box_pattern",
 		"qr-code":  "media_box_qr_code",
 		"unsplash": "media_box_unsplash",
 	}))
@@ -77,7 +80,7 @@ func newMediaBoxesListCmd() *cobra.Command {
 				return err
 			}
 			if a.JSONOutput {
-				printJSON(resp)
+				printResponseJSON(a, resp)
 				return nil
 			}
 
@@ -140,9 +143,9 @@ func newMediaBoxesUpdateCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a := app(cmd)
-			var mediaBox map[string]any
-			if err := json.Unmarshal([]byte(data), &mediaBox); err != nil {
-				return fmt.Errorf("invalid JSON for --data: %w", err)
+			mediaBox, err := parseJSONObjectFlag("data", data)
+			if err != nil {
+				return err
 			}
 			body := map[string]any{"media_box": mediaBox}
 			var resp map[string]any
@@ -153,7 +156,7 @@ func newMediaBoxesUpdateCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&data, "data", "", "Media box fields as JSON (required)")
+	cmd.Flags().StringVar(&data, "data", "", "Media box fields as JSON, @file or - for stdin (required)")
 	_ = cmd.MarkFlagRequired("data")
 	return cmd
 }
@@ -167,15 +170,8 @@ func newMediaBoxesDeleteCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a := app(cmd)
-			if !force {
-				fmt.Printf("Delete media box %s? Pass --force to skip this prompt.\n", args[0])
-				var confirm string
-				fmt.Print("Type 'yes' to confirm: ")
-				fmt.Scanln(&confirm)
-				if confirm != "yes" {
-					fmt.Println("Aborted.")
-					return nil
-				}
+			if ok, err := confirmAction(fmt.Sprintf("Delete media box %s?", args[0]), force); !ok {
+				return err
 			}
 			if err := a.Client.Delete("/media_boxes/" + args[0]); err != nil {
 				return err
@@ -278,6 +274,31 @@ func newMediaBoxesCreateEmojiCmd() *cobra.Command {
 	cmd.Flags().StringVar(&emoji, "emoji", "", "Emoji character (required)")
 	cmd.Flags().Float64Var(&relativeSize, "relative-size", 0, "Relative size (0.0–1.0)")
 	_ = cmd.MarkFlagRequired("emoji")
+	return cmd
+}
+
+var mediaBoxPatterns = []string{"bokha", "polygon", "tiles", "radial"}
+
+func newMediaBoxesCreatePatternCmd() *cobra.Command {
+	var pattern string
+
+	cmd := &cobra.Command{
+		Use:   "pattern --pattern <" + strings.Join(mediaBoxPatterns, "|") + ">",
+		Short: "Create a media box that draws a theme background pattern over a colour",
+		Example: `  pintomind media-boxes create pattern --pattern radial
+  pintomind media-boxes create pattern --pattern tiles`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if !slices.Contains(mediaBoxPatterns, pattern) {
+				return fmt.Errorf("unknown pattern %q: use one of %s", pattern, strings.Join(mediaBoxPatterns, ", "))
+			}
+			return createMediaBoxAndPrint(app(cmd), "pattern", map[string]any{"pattern": pattern})
+		},
+	}
+	cmd.Flags().StringVar(&pattern, "pattern", "", "Pattern: "+strings.Join(mediaBoxPatterns, ", ")+" (required)")
+	_ = cmd.MarkFlagRequired("pattern")
+	_ = cmd.RegisterFlagCompletionFunc("pattern", func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
+		return mediaBoxPatterns, cobra.ShellCompDirectiveNoFileComp
+	})
 	return cmd
 }
 

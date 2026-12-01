@@ -15,13 +15,21 @@ type ScreenChannel struct {
 }
 
 type Screen struct {
-	ID            int            `json:"id"`
-	Name          string         `json:"name"`
-	Online        bool           `json:"online"`
-	OnlineSince   string         `json:"online_since"`
-	OfflineSince  string         `json:"offline_since"`
-	LastStartupAt string         `json:"last_startup_at"`
-	Channel       *ScreenChannel `json:"channel"`
+	ID            int             `json:"id"`
+	Name          string          `json:"name"`
+	Online        bool            `json:"online"`
+	OnlineSince   string          `json:"online_since"`
+	OfflineSince  string          `json:"offline_since"`
+	LastStartupAt string          `json:"last_startup_at"`
+	Channel       *ScreenChannel  `json:"channel"`
+	Current       *CurrentChannel `json:"current_channel"`
+}
+
+type CurrentChannel struct {
+	ID    int    `json:"id"`
+	Name  string `json:"name"`
+	Mode  string `json:"mode"`
+	Until string `json:"until"`
 }
 
 // screenTableHeaders and screenTableRows render the shared screen list/watch table.
@@ -47,9 +55,32 @@ func screenTableRows(items []Screen) [][]string {
 		if s.Channel != nil {
 			ch = fmt.Sprintf("%s (%d)", s.Channel.Name, s.Channel.ID)
 		}
+		if note := currentChannelNote(s.Current, time.Now()); note != "" {
+			ch += "; " + note
+		}
 		rows[i] = []string{strconv.Itoa(s.ID), s.Name, status, startup, ch}
 	}
 	return rows
+}
+
+func currentChannelNote(c *CurrentChannel, now time.Time) string {
+	if c == nil || c.Mode == "" || c.Mode == "standard" {
+		return ""
+	}
+	name := c.Name
+	if c.ID > 0 {
+		name = fmt.Sprintf("%s (%d)", c.Name, c.ID)
+	}
+	detail := c.Mode
+	if t, err := time.Parse(time.RFC3339, c.Until); err == nil {
+		t = t.In(now.Location())
+		layout := "Jan 2 15:04"
+		if y, m, d := t.Date(); y == now.Year() && m == now.Month() && d == now.Day() {
+			layout = "15:04"
+		}
+		detail += " until " + t.Format(layout)
+	}
+	return fmt.Sprintf("now %s, %s", name, detail)
 }
 
 // durationSince parses an API timestamp and returns the elapsed time.
@@ -130,6 +161,9 @@ func NewScreensCmd() *cobra.Command {
 		newScreensSetChannelCmd(),
 		newScreensTempChannelCmd(),
 		newScreensDebugCmd(),
+		newScreensDeleteCmd(),
+		newScreensScheduleCmd(),
+		newScreensProvisioningCmd(),
 	)
 
 	// Device + playback actions
@@ -155,6 +189,12 @@ func NewScreensCmd() *cobra.Command {
 		newScreenActionCmd("confetti-fireworks", "Trigger confetti fireworks effect", "trigger_effect", "confetti_fireworks"),
 		newScreenActionCmd("school-parade", "Trigger school parade effect", "trigger_effect", "confetti_school_parade"),
 		newScreenActionCmd("snow", "Trigger snow effect", "trigger_effect", "snow"),
+		newScreenActionCmd("rain", "Trigger rain effect", "trigger_effect", "rain"),
+		newScreenActionCmd("thunderstorm", "Trigger thunderstorm effect", "trigger_effect", "thunderstorm"),
+		newScreenActionCmd("leaves", "Trigger falling leaves effect", "trigger_effect", "leaves"),
+		newScreenActionCmd("hearts", "Trigger hearts effect", "trigger_effect", "hearts"),
+		newScreenActionCmd("sparkles", "Trigger sparkles effect", "trigger_effect", "sparkles"),
+		newScreenActionCmd("stop-effects", "Fade out every running effect", "trigger_effect", "stop_effects"),
 	)
 
 	return cmd
@@ -184,6 +224,14 @@ func newScreenActionCmd(name, short, apiCommand, signal string) *cobra.Command {
 			if signal != "" {
 				screen["signal"] = signal
 			}
+			if hasEffectFlags(apiCommand, signal) {
+				intensity, _ := cmd.Flags().GetString("intensity")
+				if cmd.Flags().Lookup("duration") != nil {
+					duration, _ := cmd.Flags().GetInt("duration")
+					setIfChanged(cmd, screen, "duration", "duration", duration)
+				}
+				setIfChanged(cmd, screen, "intensity", "intensity", intensity)
+			}
 			body := map[string]any{"screen": screen}
 
 			label := name
@@ -203,7 +251,17 @@ func newScreenActionCmd(name, short, apiCommand, signal string) *cobra.Command {
 		},
 	}
 	addTargetFlags(cmd)
+	if hasEffectFlags(apiCommand, signal) {
+		if signal != "confetti_fire" {
+			cmd.Flags().Int("duration", 0, "Seconds the effect runs (default 15; 0 runs until stop-effects)")
+		}
+		cmd.Flags().String("intensity", "", "low, medium (default) or high")
+	}
 	return cmd
+}
+
+func hasEffectFlags(apiCommand, signal string) bool {
+	return apiCommand == "trigger_effect" && signal != "stop_effects"
 }
 
 func newScreensToggleNightModeCmd() *cobra.Command {
@@ -284,7 +342,7 @@ func newScreensListCmd() *cobra.Command {
 			}
 
 			if a.JSONOutput {
-				printJSON(resp)
+				printResponseJSON(a, resp)
 				return nil
 			}
 
@@ -367,7 +425,7 @@ func newScreensConnectCmd() *cobra.Command {
 A valid code can only be used once. Optionally pass --channel-id to show a
 channel on the screen immediately, --name to name the screen (a name is
 generated otherwise), and --notes to add notes. Limited to 10 attempts per
-API key in a 10-minute window.`,
+API key or login in a 10-minute window.`,
 		Example: `  pintomind screens connect 12ABC
   pintomind screens connect 12ABC --channel-id 17
   pintomind screens connect 12ABC --channel-id 17 --name "Lobby screen" --notes "Behind the reception desk"`,

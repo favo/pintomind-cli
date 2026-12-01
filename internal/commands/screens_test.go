@@ -43,3 +43,22 @@ func TestDurationSince(t *testing.T) {
 		t.Error("fractional-second timestamp should parse")
 	}
 }
+
+func TestCurrentChannelNote(t *testing.T) {
+	now := time.Date(2026, 12, 1, 13, 0, 0, 0, time.UTC)
+	cases := []struct {
+		in   *CurrentChannel
+		want string
+	}{
+		{nil, ""},
+		{&CurrentChannel{ID: 3, Name: "Standard", Mode: "standard"}, ""},
+		{&CurrentChannel{ID: 168, Name: "Lunch", Mode: "scheduled", Until: "2026-12-01T16:00:00.000Z"}, "now Lunch (168), scheduled until 16:00"},
+		{&CurrentChannel{ID: -2, Name: "Night mode", Mode: "night", Until: "2026-12-02T06:00:00Z"}, "now Night mode, night until Dec 2 06:00"},
+		{&CurrentChannel{ID: 9, Name: "Event", Mode: "override"}, "now Event (9), override"},
+	}
+	for _, c := range cases {
+		if got := currentChannelNote(c.in, now); got != c.want {
+			t.Errorf("currentChannelNote(%+v) = %q, want %q", c.in, got, c.want)
+		}
+	}
+}
