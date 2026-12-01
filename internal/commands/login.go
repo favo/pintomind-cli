@@ -64,13 +64,8 @@ API key connections ('connection add') keep working alongside.`,
 			if exists && auth.Host(existing.BaseURL) != auth.Host(baseURL) {
 				return fmt.Errorf("connection %q is for %s; pick another --name for %s", name, existing.BaseURL, baseURL)
 			}
-			if clientID == "" && exists {
-				clientID = existing.ClientID
-			}
 			if clientID == "" {
-				if clientID, err = auth.ClientIDFor(baseURL); err != nil {
-					return err
-				}
+				clientID = auth.DefaultClientID
 			}
 
 			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
@@ -152,7 +147,7 @@ API key connections ('connection add') keep working alongside.`,
 	}
 	cmd.Flags().StringVar(&name, "name", "", "Connection name (default: the server's host name)")
 	cmd.Flags().StringVar(&baseURL, "url", "", "Server URL (default: "+defaultLoginURL+", or the connection's URL)")
-	cmd.Flags().StringVar(&clientID, "client-id", "", "OAuth client ID (default: the CLI's client for the host)")
+	cmd.Flags().StringVar(&clientID, "client-id", "", "OAuth client ID (default: pintomind-cli)")
 	cmd.Flags().IntVar(&accountID, "account", 0, "Act for this account ID without asking")
 	cmd.Flags().IntVar(&networkID, "network", 0, "Act for this network ID without asking")
 	cmd.Flags().BoolVar(&noBrowser, "no-browser", false, "Print the login URL instead of opening the browser")

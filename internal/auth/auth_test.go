@@ -323,12 +323,3 @@ func TestRevokeSendsRefreshToken(t *testing.T) {
 		t.Fatalf("revoked = %v", f.revoked)
 	}
 }
-
-func TestClientIDFor(t *testing.T) {
-	if id, err := ClientIDFor("https://develop.infoskjermen.no/"); err != nil || id == "" {
-		t.Fatalf("develop: %q, %v", id, err)
-	}
-	if _, err := ClientIDFor("https://unknown.example"); err == nil || !strings.Contains(err.Error(), "--client-id") {
-		t.Fatalf("unknown host: %v", err)
-	}
-}

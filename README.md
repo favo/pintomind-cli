@@ -77,7 +77,7 @@ pintomind login --no-browser                           # print the login URL ins
 
 - **Tokens** are kept in the OS keychain (macOS Keychain, Secret Service on Linux, Windows Credential Manager). Without one they go in `config.json`, readable only by you (mode 0600). `connection show` says which.
 - **Refreshing** is automatic: an expired access token, or a 401 from the API, refreshes the login. Parallel `pintomind` processes share one refresh lock, so a rotated refresh token is never sent twice (which would revoke the login). A login lasts as long as it is used; after 90 days without use, or when it is revoked elsewhere, run `pintomind login` again.
-- **Client ID:** the CLI knows its OAuth client per host. For other hosts pass `--client-id <id>`.
+- **Client ID:** the CLI logs in as the OAuth client `pintomind-cli`, which has that ID on every server. `--client-id <id>` logs in with another client; pass it again on the next `login`.
 - `login` needs a browser on the same machine. Over SSH, in CI or in scripts, use an API key.
 
 ```bash
