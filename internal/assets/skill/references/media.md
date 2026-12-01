@@ -128,12 +128,13 @@ Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_i
 ```bash
 pintomind icons                         # icon names, types, and categories for icon media boxes
 pintomind icons arrow --category ui     # only matching names
-pintomind emojis heart                  # `emoji` value for media_box.emoji (preset without a query)
+pintomind emojis hjerte                 # `emoji` value for media_box.emoji (preset without a query)
 pintomind unsplash forest [--page 2]    # photo IDs for media_box.photo_id; credit the photographer
 pintomind giphy party [--offset 25]     # GIF IDs for media_box.gif_id; show "Powered by GIPHY"
 ```
 
-All four need the `media_boxes:read` scope. `icons` returns `{ names, types, categories }`; use a name
+Emoji and icon search match the user's language (or the account's) as well as English. All four need
+the `media_boxes:read` scope. `icons` returns `{ names, types, categories }`; use a name
 with `pintomind media-boxes create icon --icon-name <name> --icon-type <type>`. `emojis` gives each
 emoji's `emoji` value (a code such as `2764`), which `media-boxes create emoji --emoji` takes as well
 as the character itself.
