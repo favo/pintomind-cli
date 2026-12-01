@@ -326,8 +326,7 @@ func TestRevokeSendsRefreshToken(t *testing.T) {
 
 func TestClientID(t *testing.T) {
 	for stored, want := range map[string]string{
-		"": DefaultClientID,
-		"tzSgaAM46bAgS2Ej9lCaN8UhyASG74mNoptwAodM05o": DefaultClientID,
+		"":              DefaultClientID,
 		"my-own-client": "my-own-client",
 	} {
 		if got := ClientID(stored); got != want {

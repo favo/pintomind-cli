@@ -46,6 +46,24 @@ func NormalizeBaseURL(baseURL string) string {
 	return baseURL
 }
 
+// Fixed in the backend's config/oauth_clients.yml (uid: pintomind-cli), the same on every host.
+const DefaultClientID = "pintomind-cli"
+
+func ClientID(stored string) string {
+	if stored == "" {
+		return DefaultClientID
+	}
+	return stored
+}
+
+func Host(baseURL string) string {
+	u, err := url.Parse(NormalizeBaseURL(baseURL))
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(u.Hostname())
+}
+
 func Discover(ctx context.Context, baseURL string) (*Metadata, error) {
 	baseURL = NormalizeBaseURL(baseURL)
 	req, err := http.NewRequestWithContext(ctx, "GET", baseURL+"/.well-known/oauth-authorization-server", nil)
