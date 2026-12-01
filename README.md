@@ -735,6 +735,7 @@ pintomind media-boxes create emoji --emoji '✨'
 pintomind media-boxes create gif --gif-id xT9IgG50Fb7Mi0only
 pintomind media-boxes create unsplash --photo-id abc123
 pintomind media-boxes create qr-code --url https://example.com
+pintomind media-boxes create pattern --pattern radial     # a theme background pattern: bokha, polygon, tiles or radial
 
 # Update or delete boxes
 pintomind media-boxes update <id> --data '{"icon_name":"fire"}'

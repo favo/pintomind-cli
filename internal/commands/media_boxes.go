@@ -3,7 +3,9 @@ package commands
 import (
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/spf13/cobra"
 )
@@ -37,6 +39,7 @@ func NewMediaBoxesCmd() *cobra.Command {
 	createCmd.AddCommand(newMediaBoxesCreateGifCmd())
 	createCmd.AddCommand(newMediaBoxesCreateUnsplashCmd())
 	createCmd.AddCommand(newMediaBoxesCreateQRCodeCmd())
+	createCmd.AddCommand(newMediaBoxesCreatePatternCmd())
 	cmd.AddCommand(createCmd)
 	cmd.AddCommand(newMediaBoxesUpdateCmd())
 	cmd.AddCommand(newMediaBoxesDeleteCmd())
@@ -45,6 +48,7 @@ func NewMediaBoxesCmd() *cobra.Command {
 		"gif":      "media_box_gif",
 		"icon":     "media_box_icon",
 		"media":    "media_box_image",
+		"pattern":  "media_box_pattern",
 		"qr-code":  "media_box_qr_code",
 		"unsplash": "media_box_unsplash",
 	}))
@@ -270,6 +274,31 @@ func newMediaBoxesCreateEmojiCmd() *cobra.Command {
 	cmd.Flags().StringVar(&emoji, "emoji", "", "Emoji character (required)")
 	cmd.Flags().Float64Var(&relativeSize, "relative-size", 0, "Relative size (0.0–1.0)")
 	_ = cmd.MarkFlagRequired("emoji")
+	return cmd
+}
+
+var mediaBoxPatterns = []string{"bokha", "polygon", "tiles", "radial"}
+
+func newMediaBoxesCreatePatternCmd() *cobra.Command {
+	var pattern string
+
+	cmd := &cobra.Command{
+		Use:   "pattern --pattern <" + strings.Join(mediaBoxPatterns, "|") + ">",
+		Short: "Create a media box that draws a theme background pattern over a colour",
+		Example: `  pintomind media-boxes create pattern --pattern radial
+  pintomind media-boxes create pattern --pattern tiles`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if !slices.Contains(mediaBoxPatterns, pattern) {
+				return fmt.Errorf("unknown pattern %q: use one of %s", pattern, strings.Join(mediaBoxPatterns, ", "))
+			}
+			return createMediaBoxAndPrint(app(cmd), "pattern", map[string]any{"pattern": pattern})
+		},
+	}
+	cmd.Flags().StringVar(&pattern, "pattern", "", "Pattern: "+strings.Join(mediaBoxPatterns, ", ")+" (required)")
+	_ = cmd.MarkFlagRequired("pattern")
+	_ = cmd.RegisterFlagCompletionFunc("pattern", func(*cobra.Command, []string, string) ([]string, cobra.ShellCompDirective) {
+		return mediaBoxPatterns, cobra.ShellCompDirectiveNoFileComp
+	})
 	return cmd
 }
 

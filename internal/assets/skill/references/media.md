@@ -81,6 +81,7 @@ pintomind media-boxes create emoji --emoji '✨'
 pintomind media-boxes create gif --gif-id xT9IgG50Fb7Mi0only
 pintomind media-boxes create unsplash --photo-id abc123 --background-size cover
 pintomind media-boxes create qr-code --url https://example.com
+pintomind media-boxes create pattern --pattern radial     # bokha, polygon, tiles or radial
 
 # Update/delete boxes
 pintomind media-boxes update <id> --data '{"icon_name":"fire"}'
@@ -120,8 +121,9 @@ Removing a box ID from a plain post update deletes the orphaned box. For poster 
 | `gif` | `gif_id` (URL and metadata auto-fetched from Giphy) | `background_size`, `x`, `y`, `background_fill_type` |
 | `unsplash` | `photo_id` (URL and author data auto-fetched from Unsplash) | `background_size` (default `"cover"`), `x`, `y`, `background_fill_type` |
 | `qr_code` | `url` (URL to encode) | `relative_size` (default `0.9`) |
+| `pattern` | `pattern`: `bokha`, `polygon`, `tiles` or `radial` (a theme background pattern over a colour) | |
 
-Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, or `media_box_qr_code`.
+Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code` or `media_box_pattern`.
 
 ## Icons, emojis, Unsplash and Giphy
 
@@ -138,9 +140,6 @@ the `media_boxes:read` scope. `icons` returns `{ names, types, categories }`; us
 with `pintomind media-boxes create icon --icon-name <name> --icon-type <type>`. `emojis` gives each
 emoji's `emoji` value (a code such as `2764`), which `media-boxes create emoji --emoji` takes as well
 as the character itself.
-
-Pattern boxes (one of the theme background patterns over a colour, schema `media_box_pattern`) have no
-helper; create one with `pintomind api POST /media_boxes` and a `{"media_box": {"type": "pattern", …}}` body.
 
 ## Tips
 
