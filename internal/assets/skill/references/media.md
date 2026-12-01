@@ -26,7 +26,7 @@ pintomind media list <collection-id> --sort-by created_at:desc
 pintomind media show <id>
 pintomind media upload <collection-id> ./photo.jpg --name "Lobby photo"
 pintomind media upload <collection-id> https://example.com/photo.jpg --name "Lobby photo"
-pintomind media upload <collection-id> ./deck.pdf --extract-pages
+pintomind media upload <collection-id> ./deck.pdf --wait   # a PDF in an image or video collection becomes one image per page
 pintomind media update <id> --name "Updated name"
 pintomind media update <id> --collection-id <target-collection-id>
 pintomind media delete <id>
@@ -37,7 +37,8 @@ Use `media upload` for normal local file or URL uploads. It handles download, ch
 
 ### Upload tasks and direct uploads
 
-`media upload` processes files asynchronously and returns task ids:
+`media upload` processes files asynchronously and prints the task; `--wait` waits and prints the media ids
+(with `--json`: `{"media_ids": [...]}`):
 
 ```bash
 pintomind tasks show <task-id>
@@ -132,7 +133,13 @@ pintomind unsplash forest [--page 2]    # photo IDs for media_box.photo_id; cred
 pintomind giphy party [--offset 25]     # GIF IDs for media_box.gif_id; show "Powered by GIPHY"
 ```
 
-Scope: `media_boxes:read`. Returns `{ names: [...], types: [...], categories: [...] }`. Use `icon_name` values here with `pintomind media-boxes create icon --icon-name <name> --icon-type <type>`.
+All four need the `media_boxes:read` scope. `icons` returns `{ names, types, categories }`; use a name
+with `pintomind media-boxes create icon --icon-name <name> --icon-type <type>`. `emojis` gives each
+emoji's `emoji` value (a code such as `2764`), which `media-boxes create emoji --emoji` takes as well
+as the character itself.
+
+Pattern boxes (one of the theme background patterns over a colour, schema `media_box_pattern`) have no
+helper; create one with `pintomind api POST /media_boxes` and a `{"media_box": {"type": "pattern", …}}` body.
 
 ## Tips
 

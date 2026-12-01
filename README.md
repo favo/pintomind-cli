@@ -376,7 +376,7 @@ pintomind channels set-theme <channel-id> <theme-id>
 pintomind channels set-theme --all <theme-id>   # Apply to all channels
 
 pintomind channels create --name Lobby                      # screen channel (template AB)
-pintomind channels create --name Lobby --template ABC --orientation portrait --extension ticker
+pintomind channels create --name Lobby --template ABC --orientation portrait --extension base-ticker-clock   # extensions: channels layouts
 pintomind channels create --name "Our app" --type go
 pintomind channels update <id> --name "New name" --theme-id 3
 pintomind channels update <id> --template AB --orientation landscape        # screen channels
@@ -471,7 +471,7 @@ pintomind posts create --type poster --source-id <template-id> --data '{"name":"
 
 Image templates: `center` (centered, full image), `maxpane` (fill, full image), `fullpane` (fill, cropped), `image_grid` (mosaic). The legacy `aspect_ratio` / `grid_layout` / `variation` fields are no longer accepted.
 
-Plain post layout: by default the server picks a grid layout from the body content, media count, and media shape. Pass `--variation <name>` (or `"variation"` in `--data`) to force a named layout, or `auto` to re-run the automatic selection — useful in `posts update` since omitting `variation` there preserves the current layout. `pintomind schemas show post_plain` lists every layout name, and its `x-variation-details` object describes each one (slot counts, composition, when auto picks it).
+Plain post layout: by default the server picks a grid layout from the body content, media count, and media shape. Pass `--variation <name>` (or `"variation"` in `--data`) to force a named layout, or `auto` to re-run the automatic selection — useful in `posts update` since omitting `variation` there preserves the current layout. `pintomind posts plain-layouts` lists every layout name; `pintomind schemas show post_plain` has the same names, and its `x-variation-details` object describes each one (slot counts, composition, when auto picks it).
 
 Any post type accepts `background_id` (a MediaBox id) as a post background. Pass `null` in `posts update --data` to clear.
 

@@ -81,11 +81,11 @@ pintomind schemas show post_plain     # includes x-variation-details: every grid
 
 Resource schema keys: `calendar`, `calendar_events`, `entur`, `external_image`, `external_webpage`, `feed`, `feed_items`, `html`, `location`, `qr_code`, `text`, `youtube`, `poster_page`.
 
-Post schema keys: `post_plain`, `post_image`, `post_video`, `post_youtube`, `post_iframe`, `post_calendar`, `post_clock`, `post_world_clock`, `post_counter`, `post_forecast`, `post_feed`, `post_entur`, `post_power_price`, `post_poster`, `post_time_schedule`.
+Post schema keys: `post_plain`, `post_image`, `post_video`, `post_youtube`, `post_iframe`, `post_calendar`, `post_clock`, `post_world_clock`, `post_counter`, `post_forecast`, `post_feed`, `post_entur`, `post_power_price`, `post_scores_and_fixtures`, `post_poster`, `post_attachments`, `post_time_schedule`.
 
 Screen schema keys: `screen_channel_schedule`, `channel_schedule_template`.
 
-Media box schema keys: `media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code`.
+Media box schema keys: `media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code`, `media_box_pattern`.
 
 Theme/palette/font schema keys: `theme`, `color_palette`, `font_family_remote_css`, `font_family_uploaded`.
 

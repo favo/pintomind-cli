@@ -42,7 +42,7 @@ pintomind posts create image --name "X" --image ./photo.jpg --media-collection 1
 # Plain text post
 pintomind posts create plain --name "Welcome" --heading "<p>Hello</p>" --channel-id 7
 pintomind posts create plain --name "Msg" --heading "<p>Hi</p>" --heading-alignment center --heading-fontsize 150 --body "<p>Body</p>" --body-alignment left --body-fontsize 80
-pintomind posts create plain --name "Duo" --heading "<p>Hi</p>" --body "<p>Text</p>" --media 42 --media 43 --variation R13-HTII  # named grid layout (or 'auto'); omit for auto. Layouts: schemas show post_plain
+pintomind posts create plain --name "Duo" --heading "<p>Hi</p>" --body "<p>Text</p>" --media 42 --media 43 --variation R13-HTII  # named grid layout (or 'auto'); omit for auto. Layouts: posts plain-layouts
 
 # Feed post — creates a feed resource then the post
 pintomind posts create feed --name "News" --url https://example.com/rss.xml --channel-id 7
@@ -58,9 +58,11 @@ pintomind posts create iframe --name "Banner" --image https://example.com/banner
 # HTML post — shortcut for iframe with HTML content (creates html resource + iframe post)
 pintomind posts create html --name "Announcement" --html "<h1>Hello world</h1>" --channel-id 7
 
-# Poster post — from a network template
+# Counter post
 pintomind posts create counter --name "New Year" --countdown-type to_date --target-date 2027-01-01 --target-time 00:00 --channel-id 7
 pintomind posts create counter --name "Since launch" --countdown-type from_date --from-date 2024-01-01 --template rings
+
+# Poster post — from a network template
 pintomind posts create poster --name "Spring campaign" --source-id 42 --channel-id 7
 pintomind posts create poster --name "Brand poster" --source-id 42 --color-palette-id 5 --channel-id 7
 ```
@@ -173,7 +175,7 @@ pintomind posts create --type image --data '{
   "template":"fullpane"
 }'
 
-# Video post — video_media_id for one video, video_media_ids for several played in order
+# Video post — video_media_id for one video, video_media_ids for up to 10 played in order
 pintomind posts create --type video --data '{
   "name":"Promo",
   "video_media_id":101,
@@ -241,7 +243,7 @@ pintomind posts unpublish <post-id> --channel-id 7 --channel-id 12 --force
 
 ```bash
 # 1. Upload an image to a media collection
-pintomind media upload 42 ./photo.jpg --name "Lobby photo" --json | jq '.media.id'
+pintomind media upload 42 ./photo.jpg --name "Lobby photo" --wait --json | jq '.media_ids[0]'
 
 # 2. Create an image post using that media ID
 pintomind posts create --type image --data '{"name":"Lobby","images":[{"media_id":<id>}],"duration_per_item":7}'

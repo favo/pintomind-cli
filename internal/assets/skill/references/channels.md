@@ -19,7 +19,7 @@ pintomind channels set-theme <channel-id> <theme-id>
 pintomind channels set-theme --all <theme-id>
 
 pintomind channels create --name Lobby                                   # screen channel, template AB
-pintomind channels create --name Lobby --template ABC --orientation portrait --extension ticker
+pintomind channels create --name Lobby --template ABC --orientation portrait --extension base-ticker-clock   # extensions: channels layouts
 pintomind channels create --name "Our app" --type go
 pintomind channels update <id> --name "New name" --theme-id 3
 pintomind channels update <id> --template AB --orientation landscape   # screen channels
@@ -32,7 +32,8 @@ pintomind channels search kirke                      # public Go channels (chann
 pintomind channels search --lat 60.39 --lng 5.32
 ```
 
-Creating and deleting channels needs a role that manages channels.
+Creating and deleting channels needs a role that manages channels. A channel shared with network
+members can't be deleted (422); stop sharing it in the web app first.
 
 ### Sharing a channel in the Go app
 
