@@ -74,7 +74,13 @@ pintomind screens schedule set <screen-id> --mode daily \
   --day-plan '[{"type":"channel","channel_id":12,"from_time":"08:00","to_time":"16:00"},{"type":"night","from_time":"22:00","to_time":"06:00"},{"type":"reboot","hour":4}]'
 pintomind screens schedule set <screen-id> --mode weekly --week-plan @week.json   # blocks need "wday" 0 (Sun)..6 (Sat)
 pintomind screens schedule set <screen-id> --template-id 3                        # apply and link a template
-pintomind screens schedule clear <screen-id>
+pintomind screens schedule add <screen-id> --channel 12 --from 07:00 --to 09:30      # one block, keeping the others
+pintomind screens schedule add <screen-id> --night --from 23:00 --to 06:00 --animation sleepy
+pintomind screens schedule add <screen-id> --reboot 4
+pintomind screens schedule add <screen-id> --channel 14 --wday 5 --from 15:00 --to 17:00   # week plan (mode stays)
+pintomind screens schedule show 42 --json | pintomind screens schedule set --ids 43,44 --data -   # copy a schedule
+pintomind screens schedule apply-template <screen-id>|--ids 1,2|--all <template-id>
+pintomind screens schedule clear <screen-id>|--ids 1,2|--all
 pintomind screens schedule templates list|show|create|update|delete               # --name --mode --day-plan --week-plan
 
 # One-time provisioning tokens a player redeems to become a screen (secret shown once)
@@ -84,7 +90,8 @@ pintomind screens provisioning list
 pintomind screens provisioning revoke <token-id>
 ```
 
-A plan replaces the whole plan; gaps show the standard channel. Night blocks take `device_off`
+A plan replaces the whole plan; gaps show the standard channel. `set`, `apply-template` and `clear` take
+`--ids`/`--all` and change the screens one by one, stopping at the first error. Night blocks take `device_off`
 (PieOS only) and `animation_type` (`sleepy`, `sleepy_rooster` or null).
 
 ### Channel assignment
