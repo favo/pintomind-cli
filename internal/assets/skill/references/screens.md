@@ -111,9 +111,9 @@ pintomind screens temp-channel <screen-id> <channel-id> --toggle
 
 ### Screenshots
 
-`screens screenshot` saves a JPEG of what a screen shows right now, videos and rotation included. Only
-PinToMind OS screens with the native player can do it (not Electron, Tizen or older native players), and the
-screen must be online. It needs the `screens:screenshot` scope: an OAuth login made before the server
+`screens screenshot` saves a JPEG of what a screen shows right now, videos and rotation included. It currently
+works only on Raspberry Pi screens running the latest PinToMind player; other screens give the
+`screenshot_unsupported` error. The screen must be online. It needs the `screens:screenshot` scope: an OAuth login made before the server
 offered it must run `pintomind login` again, and API keys don't get it by default. The screen gets up to
 25 seconds; at most 12 screenshots a minute. To look at the picture, save it to a file and read that file.
 

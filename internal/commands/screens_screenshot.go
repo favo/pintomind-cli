@@ -37,10 +37,10 @@ func newScreensScreenshotCmd() *cobra.Command {
 		Use:   "screenshot <screen-id>",
 		Short: "Take a screenshot of what a screen shows right now",
 		Long: "Takes a picture of what the screen shows right now, videos and rotation included, and saves it as a JPEG.\n\n" +
-			"Only PinToMind OS screens with the native player can do this, and the screen must be online. Needs the\n" +
-			"screens:screenshot scope: an OAuth login made before the server offered it must log in again, and an API\n" +
-			"key must have it ticked (new keys don't). The screen gets up to 25 seconds to answer; at most 12 screenshots\n" +
-			"a minute.\n\n" +
+			"Screenshots currently work only on Raspberry Pi screens running the latest PinToMind player; other screens\n" +
+			"give the screenshot_unsupported error. The screen must be online. Needs the screens:screenshot scope: an\n" +
+			"OAuth login made before the server offered it must log in again, and an API key must have it ticked (new\n" +
+			"keys don't). The screen gets up to 25 seconds to answer; at most 12 screenshots a minute.\n\n" +
 			"Without --out the picture is saved as screen-<id>-<timestamp>.jpg in the current directory.",
 		Example: "  pintomind screens screenshot 42\n" +
 			"  pintomind screens screenshot 42 --size large --out lobby.jpg\n" +
@@ -136,7 +136,7 @@ func describeScreenshotError(screenID string, se *api.ScreenshotError, oauth boo
 	switch se.Status {
 	case http.StatusNotFound:
 		if se.Code == "screenshot_unsupported" {
-			return fmt.Errorf("screen %s can't take screenshots: only PinToMind OS screens with the native player can (not Electron, Tizen or older native players)", screenID)
+			return fmt.Errorf("screen %s can't take screenshots: screenshots currently work only on Raspberry Pi screens running the latest PinToMind player", screenID)
 		}
 		return fmt.Errorf("screen %s not found (or the server has no screenshot API yet)", screenID)
 	case http.StatusForbidden:
