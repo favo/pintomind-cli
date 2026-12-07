@@ -64,13 +64,18 @@ func NewWithAuth(baseURL string, auth TokenSource) *Client {
 
 // send performs a request against the API, retrying once with a refreshed token on 401.
 func (c *Client) send(hc *http.Client, method, path string, body []byte, contentType string) (int, []byte, error) {
+	status, _, data, err := c.sendWithHeaders(hc, method, path, body, contentType)
+	return status, data, err
+}
+
+func (c *Client) sendWithHeaders(hc *http.Client, method, path string, body []byte, contentType string) (int, http.Header, []byte, error) {
 	u := c.BaseURL + "/api/v1" + path
 	if hc == nil {
 		hc = c.HTTPClient
 	}
 	token, err := c.Auth.Token()
 	if err != nil {
-		return 0, nil, err
+		return 0, nil, nil, err
 	}
 
 	for attempt := 0; ; attempt++ {
@@ -80,7 +85,7 @@ func (c *Client) send(hc *http.Client, method, path string, body []byte, content
 		}
 		req, err := http.NewRequest(method, u, bodyReader)
 		if err != nil {
-			return 0, nil, err
+			return 0, nil, nil, err
 		}
 		req.Header.Set("Authorization", "Bearer "+token)
 		req.Header.Set("Accept", "application/json")
@@ -107,7 +112,7 @@ func (c *Client) send(hc *http.Client, method, path string, body []byte, content
 
 		resp, err := hc.Do(req)
 		if err != nil {
-			return 0, nil, err
+			return 0, nil, nil, err
 		}
 		data, err := io.ReadAll(resp.Body)
 		resp.Body.Close()
@@ -115,21 +120,21 @@ func (c *Client) send(hc *http.Client, method, path string, body []byte, content
 			fmt.Fprintf(debugWriter, "< %s\n", resp.Status)
 		}
 		if err != nil {
-			return 0, nil, err
+			return 0, nil, nil, err
 		}
 
 		if resp.StatusCode == http.StatusUnauthorized && attempt == 0 {
 			fresh, err := c.Auth.Refresh(token)
 			if errors.Is(err, errNoRefresh) {
-				return resp.StatusCode, data, nil
+				return resp.StatusCode, resp.Header, data, nil
 			}
 			if err != nil {
-				return 0, nil, err
+				return 0, nil, nil, err
 			}
 			token = fresh
 			continue
 		}
-		return resp.StatusCode, data, nil
+		return resp.StatusCode, resp.Header, data, nil
 	}
 }
 
