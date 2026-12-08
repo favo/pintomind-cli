@@ -46,6 +46,7 @@ func NewChannelsCmd() *cobra.Command {
 func newChannelsListCmd() *cobra.Command {
 	var fields string
 	var sortBy string
+	var category string
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -59,6 +60,7 @@ func newChannelsListCmd() *cobra.Command {
 			if sortBy != "" {
 				q.Set("sort_by", sortBy)
 			}
+			setStringIf(q, "category_ids", category)
 			applyPagination(cmd, q)
 
 			var resp ChannelsResponse
@@ -92,6 +94,7 @@ func newChannelsListCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&fields, "fields", "", "Comma-separated fields to include")
 	cmd.Flags().StringVar(&sortBy, "sort-by", "", "Sort field: name, created_at, updated_at (e.g. name, name:desc)")
+	addCategoryFilterFlag(cmd, &category)
 	addPaginationFlags(cmd, 200)
 	return cmd
 }

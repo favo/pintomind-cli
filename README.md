@@ -822,6 +822,29 @@ pintomind color-palettes stats
 
 A palette update changes every theme using it, and their screens reload.
 
+### Categories
+
+The account's own categories for sorting screens, channels, posts, themes and resources.
+
+```bash
+pintomind categories list
+pintomind categories show <id>
+pintomind categories create --name "Staff" --color blue
+pintomind categories create --name "Building A" --scopes screens,channels   # default: all five
+pintomind categories update <id> --name "Staff room" --color "#3366FF"
+pintomind categories delete <id>             # removed from everything that has it
+pintomind categories schema category
+
+pintomind channels update <id> --category-ids 12,15   # replaces the channel's categories
+pintomind screens update <id> --category-ids 12
+pintomind posts update <id> --category-ids ""         # clears them
+pintomind posts list --category 12,15                 # also: channels list, screens list
+```
+
+Reading needs `categories:read`; creating, changing and deleting need `categories:write` /
+`categories:delete` and an account owner or admin. Themes and resources take
+`{"category_ids": [...]}` in `--data`.
+
 ### Font Families
 
 ```bash

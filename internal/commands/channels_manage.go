@@ -48,6 +48,7 @@ func newChannelsUpdateCmd() *cobra.Command {
 	var name, template, orientation, extension string
 	var boardLabel, boardBackground, boardIcon string
 	var themeID, boardPaletteID, boardMediaBoxID int
+	var categoryIDs string
 
 	cmd := &cobra.Command{
 		Use:   "update <id>",
@@ -56,7 +57,8 @@ func newChannelsUpdateCmd() *cobra.Command {
 channels; a field that doesn't fit the channel type answers 422.`,
 		Example: `  pintomind channels update 7 --name "Lobby (new)"
   pintomind channels update 7 --template AB --orientation landscape
-  pintomind channels update 9 --board-label "News" --board-background-color primary-600`,
+  pintomind channels update 9 --board-label "News" --board-background-color primary-600
+  pintomind channels update 7 --category-ids 12,15`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			channel := map[string]any{}
@@ -70,6 +72,9 @@ channels; a field that doesn't fit the channel type answers 422.`,
 			setIfChanged(cmd, channel, "board-background-color", "board_background_color", boardBackground)
 			setIfChanged(cmd, channel, "board-icon-color", "board_icon_color", boardIcon)
 			setIfChanged(cmd, channel, "board-media-box-id", "board_media_box_id", boardMediaBoxID)
+			if err := setCategoryIDs(cmd, channel, categoryIDs); err != nil {
+				return err
+			}
 			if len(channel) == 0 {
 				return errors.New("provide at least one field to update")
 			}
@@ -84,6 +89,7 @@ channels; a field that doesn't fit the channel type answers 422.`,
 	cmd.Flags().StringVar(&boardBackground, "board-background-color", "", "Go header background: palette colour (primary-600) or hex (#FFFFFF)")
 	cmd.Flags().StringVar(&boardIcon, "board-icon-color", "", "Go header icon colour: palette colour or hex")
 	cmd.Flags().IntVar(&boardMediaBoxID, "board-media-box-id", 0, "Go header media box ID")
+	addCategoryIDsFlag(cmd, &categoryIDs)
 	return cmd
 }
 
