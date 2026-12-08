@@ -12,7 +12,7 @@ pintomind categories show <id>
 pintomind categories create --name "Staff" --color blue
 pintomind categories create --name "Building A" --scopes screens,channels   # default: all five
 pintomind categories update <id> --name "Staff room" --color "#3366FF"
-pintomind categories update <id> --scopes posts,channels   # what already has it keeps it
+pintomind categories update <id> --scopes posts,channels   # removed from screens, themes and resources that had it
 pintomind categories delete <id>                   # removed from everything that has it; those stay
 pintomind categories schema category               # JSON Schema of the create/update body
 ```
