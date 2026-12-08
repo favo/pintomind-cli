@@ -161,6 +161,7 @@ func NewScreensCmd() *cobra.Command {
 		newScreensSetChannelCmd(),
 		newScreensTempChannelCmd(),
 		newScreensDebugCmd(),
+		newScreensScreenshotCmd(),
 		newScreensDeleteCmd(),
 		newScreensScheduleCmd(),
 		newScreensProvisioningCmd(),
