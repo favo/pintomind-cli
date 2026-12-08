@@ -88,7 +88,7 @@ func NewPostsCmd() *cobra.Command {
 }
 
 func newPostsListCmd() *cobra.Command {
-	var postType, sortBy, fields string
+	var postType, sortBy, fields, category string
 	var archived, deleted bool
 
 	cmd := &cobra.Command{
@@ -100,6 +100,7 @@ func newPostsListCmd() *cobra.Command {
 			if postType != "" {
 				q.Set("type", postType)
 			}
+			setStringIf(q, "category_ids", category)
 			if sortBy != "" {
 				q.Set("sort_by", sortBy)
 			}
@@ -146,6 +147,7 @@ func newPostsListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&fields, "fields", "", "Comma-separated fields to include")
 	cmd.Flags().BoolVar(&archived, "archived", false, "Show archived posts only")
 	cmd.Flags().BoolVar(&deleted, "deleted", false, "Show soft-deleted posts only")
+	addCategoryFilterFlag(cmd, &category)
 	addPaginationFlags(cmd, 50)
 	return cmd
 }
@@ -221,17 +223,29 @@ Advanced: pass raw API JSON with --type and --data (skips validation helpers).`,
 }
 
 func newPostsUpdateCmd() *cobra.Command {
-	var data string
+	var data, categoryIDs string
 
 	cmd := &cobra.Command{
-		Use:   "update <id> --data '<json>'",
+		Use:   "update <id> [--data '<json>'] [--category-ids <ids>]",
 		Short: "Update a post (type cannot be changed)",
-		Args:  cobra.ExactArgs(1),
+		Example: `  pintomind posts update 123 --data '{"title": "New title"}'
+  pintomind posts update 123 --category-ids 12,15`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a := app(cmd)
-			post, err := parseJSONObjectFlag("data", data)
-			if err != nil {
+			post := map[string]any{}
+			if cmd.Flags().Changed("data") {
+				parsed, err := parseJSONObjectFlag("data", data)
+				if err != nil {
+					return err
+				}
+				post = parsed
+			}
+			if err := setCategoryIDs(cmd, post, categoryIDs); err != nil {
 				return err
+			}
+			if len(post) == 0 {
+				return fmt.Errorf("pass --data and/or --category-ids")
 			}
 			body := map[string]any{"post": post}
 			var resp map[string]any
@@ -242,8 +256,8 @@ func newPostsUpdateCmd() *cobra.Command {
 			return nil
 		},
 	}
-	cmd.Flags().StringVar(&data, "data", "", "Post fields as JSON, @file or - for stdin (required)")
-	_ = cmd.MarkFlagRequired("data")
+	cmd.Flags().StringVar(&data, "data", "", "Post fields as JSON, @file or - for stdin")
+	addCategoryIDsFlag(cmd, &categoryIDs)
 	return cmd
 }
 

@@ -126,6 +126,7 @@ func NewRootCmd() *cobra.Command {
 	addAPI(commands.NewThemesCmd())
 	addAPI(commands.NewColorPalettesCmd())
 	addAPI(commands.NewFontFamiliesCmd())
+	addAPI(commands.NewCategoriesCmd())
 	addAPI(commands.NewIconsCmd())
 	addAPI(commands.NewEmojisCmd())
 	addAPI(commands.NewUnsplashCmd())

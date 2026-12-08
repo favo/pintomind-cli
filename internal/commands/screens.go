@@ -321,6 +321,7 @@ func newScreensToggleNightModeCmd() *cobra.Command {
 
 func newScreensListCmd() *cobra.Command {
 	var online, offline bool
+	var category string
 
 	cmd := &cobra.Command{
 		Use:   "list",
@@ -334,6 +335,7 @@ func newScreensListCmd() *cobra.Command {
 			if offline {
 				q.Set("offline", "true")
 			}
+			setStringIf(q, "category_ids", category)
 			applyPagination(cmd, q)
 
 			var resp ScreensResponse
@@ -353,6 +355,7 @@ func newScreensListCmd() *cobra.Command {
 	}
 	cmd.Flags().BoolVar(&online, "online", false, "Show only online screens")
 	cmd.Flags().BoolVar(&offline, "offline", false, "Show only offline screens")
+	addCategoryFilterFlag(cmd, &category)
 	addPaginationFlags(cmd, 200)
 	return cmd
 }
@@ -375,14 +378,15 @@ func newScreensShowCmd() *cobra.Command {
 }
 
 func newScreensUpdateCmd() *cobra.Command {
-	var name, notes string
+	var name, notes, categoryIDs string
 
 	cmd := &cobra.Command{
-		Use:   "update <id> [--name <name>] [--notes <notes>]",
-		Short: "Update a screen's name and notes",
+		Use:   "update <id> [--name <name>] [--notes <notes>] [--category-ids <ids>]",
+		Short: "Update a screen's name, notes and categories",
 		Example: `  pintomind screens update 42 --name "Lobby screen"
   pintomind screens update 42 --notes "Behind the reception desk"
-  pintomind screens update 42 --name "Lobby screen" --notes ""   # empty --notes clears them`,
+  pintomind screens update 42 --name "Lobby screen" --notes ""   # empty --notes clears them
+  pintomind screens update 42 --category-ids 12,15`,
 		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a := app(cmd)
@@ -393,8 +397,11 @@ func newScreensUpdateCmd() *cobra.Command {
 			if cmd.Flags().Changed("notes") {
 				screen["notes"] = notes
 			}
+			if err := setCategoryIDs(cmd, screen, categoryIDs); err != nil {
+				return err
+			}
 			if len(screen) == 0 {
-				return fmt.Errorf("pass --name and/or --notes")
+				return fmt.Errorf("pass --name, --notes and/or --category-ids")
 			}
 			var resp map[string]any
 			if err := a.Client.Patch("/screens/"+args[0], map[string]any{"screen": screen}, &resp); err != nil {
@@ -410,6 +417,7 @@ func newScreensUpdateCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVar(&name, "name", "", "Screen name (blank names are ignored by the API)")
 	cmd.Flags().StringVar(&notes, "notes", "", "Screen notes (pass an empty string to clear)")
+	addCategoryIDsFlag(cmd, &categoryIDs)
 	return cmd
 }
 

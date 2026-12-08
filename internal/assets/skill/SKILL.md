@@ -18,6 +18,7 @@ needs.
 | Resources (feeds, calendars, web pages, text, locations …) and field schemas | [references/resources.md](references/resources.md) |
 | Media collections, uploads, media boxes; icons, emojis, Unsplash, Giphy | [references/media.md](references/media.md) |
 | Themes, theme areas and extensions, screen effects, colour palettes, font families | [references/themes.md](references/themes.md) |
+| Categories: the account's own labels, setting them on screens, channels, posts, themes and resources, filtering lists | [references/categories.md](references/categories.md) |
 | Designing a new theme or reviewing one: workflow, design rules, how to check it | [references/theme-design.md](references/theme-design.md) (with themes.md) |
 | Logging in, connections, accounts and networks, webhooks, integrations, `me`, raw `api` calls | [references/admin.md](references/admin.md) |
 
