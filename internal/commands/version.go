@@ -28,12 +28,9 @@ func NewVersionCmd(version string) *cobra.Command {
 				fmt.Println("Could not determine latest release.")
 				return nil
 			}
-			current := "v" + version
-			if version == "dev" {
-				current = "dev"
-			}
-			if latest == current {
-				fmt.Printf("You are up to date (%s).\n", latest)
+			current := normalizeVersion(version)
+			if !newerVersion(latest, current) {
+				fmt.Printf("You are up to date (%s; latest release %s).\n", current, latest)
 			} else {
 				fmt.Printf("A new version is available: %s (you have %s)\n", latest, current)
 				fmt.Println("To upgrade, re-run the install script:")
