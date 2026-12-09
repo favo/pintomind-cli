@@ -344,6 +344,7 @@ screenshots a minute.
 pintomind screens screenshot <screen-id>                     # saves screen-<id>-<timestamp>.jpg, prints the path and width x height
 pintomind screens screenshot <screen-id> --size large        # small, medium (default) or large
 pintomind screens screenshot <screen-id> --out lobby.jpg     # write to this file
+pintomind screens screenshot <screen-id> --show              # draw it in the terminal (kitty, Ghostty, WezTerm); add --out to save it too
 pintomind screens screenshot <screen-id> --out - | imv -     # JPEG on stdout (refused when stdout is a terminal)
 pintomind screens screenshot <screen-id> --json              # path, width, height, size, taken_at, bytes
 ```
