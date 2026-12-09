@@ -121,6 +121,7 @@ offered it must run `pintomind login` again, and API keys don't get it by defaul
 pintomind screens screenshot <screen-id>                    # saves screen-<id>-<timestamp>.jpg, prints path and WxH
 pintomind screens screenshot <screen-id> --size large --out lobby.jpg   # small, medium (default) or large
 pintomind screens screenshot <screen-id> --out - > shot.jpg # JPEG on stdout (refused on a terminal)
+pintomind screens screenshot <screen-id> --show             # draws it in the user's terminal (kitty protocol); for people, not for you to read
 pintomind screens screenshot <screen-id> --json             # {path, width, height, size, taken_at, bytes}
 ```
 

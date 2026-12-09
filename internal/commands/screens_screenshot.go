@@ -32,6 +32,7 @@ type screenshotInfo struct {
 
 func newScreensScreenshotCmd() *cobra.Command {
 	var size, out string
+	var show bool
 
 	cmd := &cobra.Command{
 		Use:   "screenshot <screen-id>",
@@ -41,9 +42,12 @@ func newScreensScreenshotCmd() *cobra.Command {
 			"give the screenshot_unsupported error. The screen must be online. Needs the screens:screenshot scope: an\n" +
 			"OAuth login made before the server offered it must log in again, and an API key must have it ticked (new\n" +
 			"keys don't). The screen gets up to 25 seconds to answer; at most 12 screenshots a minute.\n\n" +
-			"Without --out the picture is saved as screen-<id>-<timestamp>.jpg in the current directory.",
+			"Without --out the picture is saved as screen-<id>-<timestamp>.jpg in the current directory.\n\n" +
+			"--show draws the picture in the terminal instead (kitty graphics protocol: kitty, Ghostty, WezTerm), saving it\n" +
+			"only when --out is given too. Where the terminal can't draw it, the picture is saved as usual.",
 		Example: "  pintomind screens screenshot 42\n" +
 			"  pintomind screens screenshot 42 --size large --out lobby.jpg\n" +
+			"  pintomind screens screenshot 42 --show\n" +
 			"  pintomind screens screenshot 42 --out - | imv -\n" +
 			"  pintomind screens screenshot 42 --json",
 		Args: cobra.ExactArgs(1),
@@ -54,6 +58,12 @@ func newScreensScreenshotCmd() *cobra.Command {
 			toStdout := out == "-"
 			if toStdout && app(cmd).JSONOutput {
 				return errors.New("--json prints to stdout, so it can't be used with --out -")
+			}
+			if show && app(cmd).JSONOutput {
+				return errors.New("--show draws on the terminal, so it can't be used with --json")
+			}
+			if show && toStdout {
+				return errors.New("--show draws on the terminal, so it can't be used with --out -")
 			}
 			if toStdout && stdoutIsTerminal() {
 				return errors.New("refusing to write a JPEG to the terminal: redirect stdout or pass --out <file>")
@@ -70,6 +80,19 @@ func newScreensScreenshotCmd() *cobra.Command {
 			if toStdout {
 				_, err := os.Stdout.Write(shot.JPEG)
 				return err
+			}
+
+			if show {
+				if stdoutIsTerminal() && kittyGraphicsSupported(os.Getenv) {
+					if err := showJPEGInTerminal(os.Stdout, shot.JPEG, stdoutTerminalSize()); err != nil {
+						return err
+					}
+					if out == "" {
+						return nil
+					}
+				} else {
+					fmt.Fprintln(os.Stderr, "This terminal can't draw images (needs kitty, Ghostty or WezTerm); saving the screenshot instead.")
+				}
 			}
 
 			path := out
@@ -91,6 +114,7 @@ func newScreensScreenshotCmd() *cobra.Command {
 	}
 
 	cmd.Flags().StringVar(&size, "size", "medium", "Picture size: small, medium or large")
+	cmd.Flags().BoolVar(&show, "show", false, "Draw the picture in the terminal (kitty graphics protocol)")
 	cmd.Flags().StringVarP(&out, "out", "o", "", "Write the JPEG to this file (- for stdout)")
 	_ = cmd.RegisterFlagCompletionFunc("size", cobra.FixedCompletions(screenshotSizes, cobra.ShellCompDirectiveNoFileComp))
 	return cmd
