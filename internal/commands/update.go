@@ -29,13 +29,9 @@ func selfUpdate(currentVersion string) error {
 		return fmt.Errorf("checking for updates: %w", err)
 	}
 
-	current := "v" + currentVersion
-	if currentVersion == "dev" {
-		current = "dev"
-	}
-
-	if latest == current {
-		fmt.Printf("Already up to date (%s).\n", current)
+	current := normalizeVersion(currentVersion)
+	if !newerVersion(latest, current) {
+		fmt.Printf("Already up to date (%s; latest release %s).\n", current, latest)
 		return nil
 	}
 
@@ -130,11 +126,8 @@ func CheckForUpdate(version string) {
 		_ = os.WriteFile(cacheFile, []byte(latest), 0644)
 	}
 
-	current := version
-	if !strings.HasPrefix(current, "v") {
-		current = "v" + current
-	}
-	if latest != "" && latest != current {
+	current := normalizeVersion(version)
+	if newerVersion(latest, current) {
 		fmt.Fprintf(os.Stderr, "Update available: %s → %s  (run: pintomind update)\n", current, latest)
 	}
 }
