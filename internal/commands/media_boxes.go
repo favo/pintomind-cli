@@ -40,13 +40,17 @@ func NewMediaBoxesCmd() *cobra.Command {
 	createCmd.AddCommand(newMediaBoxesCreateUnsplashCmd())
 	createCmd.AddCommand(newMediaBoxesCreateQRCodeCmd())
 	createCmd.AddCommand(newMediaBoxesCreatePatternCmd())
+	createCmd.AddCommand(newMediaBoxesCreateMascotCmd())
+	createCmd.AddCommand(newMediaBoxesCreateHandCmd())
 	cmd.AddCommand(createCmd)
 	cmd.AddCommand(newMediaBoxesUpdateCmd())
 	cmd.AddCommand(newMediaBoxesDeleteCmd())
 	cmd.AddCommand(newSchemaSubCmd(map[string]string{
 		"emoji":    "media_box_emoji",
 		"gif":      "media_box_gif",
+		"hand":     "media_box_hand",
 		"icon":     "media_box_icon",
+		"mascot":   "media_box_mascot",
 		"media":    "media_box_image",
 		"pattern":  "media_box_pattern",
 		"qr-code":  "media_box_qr_code",
@@ -300,6 +304,80 @@ func newMediaBoxesCreatePatternCmd() *cobra.Command {
 		return mediaBoxPatterns, cobra.ShellCompDirectiveNoFileComp
 	})
 	return cmd
+}
+
+var (
+	mascotAnimals = []string{"rooster", "bear", "dog", "cat", "pig", "penguin", "fox", "rabbit", "frog"}
+	mascotMoods   = []string{"neutral", "sleepy", "love", "cool", "crying", "mind_blown", "star_struck", "party", "silly"}
+	handGestures  = []string{"wave", "pointing", "thumbs_up", "fingers_crossed", "heart", "one_way", "point_right", "point_down", "point_left", "rock_on", "fist"}
+)
+
+func newMediaBoxesCreateMascotCmd() *cobra.Command {
+	var animal, mood string
+	var still bool
+
+	cmd := &cobra.Command{
+		Use:   "mascot --animal <animal> --mood <mood>",
+		Short: "Create a media box with an animated mascot (an animal in a mood)",
+		Example: `  pintomind media-boxes create mascot --animal cat --mood party
+  pintomind media-boxes create mascot --animal penguin --mood cool --still`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := checkChoice("animal", animal, mascotAnimals); err != nil {
+				return err
+			}
+			if err := checkChoice("mood", mood, mascotMoods); err != nil {
+				return err
+			}
+			data := map[string]any{"animal": animal, "mood": mood}
+			if still {
+				data["animated"] = false
+			}
+			return createMediaBoxAndPrint(app(cmd), "mascot", data)
+		},
+	}
+	cmd.Flags().StringVar(&animal, "animal", "", "Animal: "+strings.Join(mascotAnimals, ", ")+" (required)")
+	cmd.Flags().StringVar(&mood, "mood", "", "Mood: "+strings.Join(mascotMoods, ", ")+" (required)")
+	cmd.Flags().BoolVar(&still, "still", false, "Show the resting pose instead of the animation")
+	_ = cmd.MarkFlagRequired("animal")
+	_ = cmd.MarkFlagRequired("mood")
+	_ = cmd.RegisterFlagCompletionFunc("animal", cobra.FixedCompletions(mascotAnimals, cobra.ShellCompDirectiveNoFileComp))
+	_ = cmd.RegisterFlagCompletionFunc("mood", cobra.FixedCompletions(mascotMoods, cobra.ShellCompDirectiveNoFileComp))
+	return cmd
+}
+
+func newMediaBoxesCreateHandCmd() *cobra.Command {
+	var gesture string
+	var still bool
+
+	cmd := &cobra.Command{
+		Use:   "hand --gesture <gesture>",
+		Short: "Create a media box with an animated hand gesture",
+		Long:  "Create a media box with an animated hand gesture. one_way is the index finger pointing up;\npoint_right, point_down and point_left point the other ways.",
+		Example: `  pintomind media-boxes create hand --gesture wave
+  pintomind media-boxes create hand --gesture point_right --still`,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := checkChoice("gesture", gesture, handGestures); err != nil {
+				return err
+			}
+			data := map[string]any{"gesture": gesture}
+			if still {
+				data["animated"] = false
+			}
+			return createMediaBoxAndPrint(app(cmd), "hand", data)
+		},
+	}
+	cmd.Flags().StringVar(&gesture, "gesture", "", "Gesture: "+strings.Join(handGestures, ", ")+" (required)")
+	cmd.Flags().BoolVar(&still, "still", false, "Show the resting pose instead of the animation")
+	_ = cmd.MarkFlagRequired("gesture")
+	_ = cmd.RegisterFlagCompletionFunc("gesture", cobra.FixedCompletions(handGestures, cobra.ShellCompDirectiveNoFileComp))
+	return cmd
+}
+
+func checkChoice(flag, value string, choices []string) error {
+	if !slices.Contains(choices, value) {
+		return fmt.Errorf("unknown %s %q: use one of %s", flag, value, strings.Join(choices, ", "))
+	}
+	return nil
 }
 
 func newMediaBoxesCreateGifCmd() *cobra.Command {

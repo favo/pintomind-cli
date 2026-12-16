@@ -674,7 +674,7 @@ pintomind media upload <collection-id> https://example.com/photo.jpg --name "Lob
 pintomind media upload <collection-id> ./deck.pdf
 ```
 
-PDF pages are extracted automatically when a PDF is uploaded to an image or video collection. The old `--extract-pages` flag is deprecated and has no effect (it is still accepted so existing scripts keep working).
+PDF pages are extracted automatically when a PDF is uploaded to an image or video collection. Word, Excel, PowerPoint and OpenDocument files are split into pages the same way where the server has document conversion enabled. The old `--extract-pages` flag is deprecated and has no effect (it is still accepted so existing scripts keep working).
 
 Uploads return a task immediately (`202 Accepted`). Use `--wait` to block until processing finishes and print the resulting media IDs:
 
@@ -697,6 +697,8 @@ Media uploads are processed asynchronously. `posts create image` waits automatic
 pintomind tasks show <id>    # Current state: pending / processing / completed / failed
 pintomind tasks wait <id>    # Block until done, print resulting media IDs
 ```
+
+A failed task's `error` is `too_many_pages` (the document has more pages than allowed), `no_pages` (no pages could be made from the document) or `transcoding_failed` (the video could not be processed).
 
 Task responses include `id`, `status`, `progress` (0–100), `result.media_ids`, and `error`.
 
@@ -755,6 +757,8 @@ pintomind media-boxes create gif --gif-id xT9IgG50Fb7Mi0only
 pintomind media-boxes create unsplash --photo-id abc123
 pintomind media-boxes create qr-code --url https://example.com
 pintomind media-boxes create pattern --pattern radial     # a theme background pattern: bokha, polygon, tiles or radial
+pintomind media-boxes create mascot --animal cat --mood party        # animated animal; --still for the resting pose
+pintomind media-boxes create hand --gesture wave                     # animated hand gesture; --still for the resting pose
 
 # Update or delete boxes
 pintomind media-boxes update <id> --data '{"icon_name":"fire"}'
@@ -770,7 +774,7 @@ pintomind posts create --type plain --data '{
 }'
 ```
 
-Media box types: `media` (requires `media_id`), `icon` (requires `icon_name`; optional `icon_type`: `regular` (default), `thin`, `light`, `bold`, `fill`, `duotone`), `emoji` (requires `emoji`), `gif` (requires `gif_id`, `gif_url`), `unsplash` (requires `photo_url`). `--background-size` accepts `cover` or `contain`. Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, or `media_box_unsplash`.
+Media box types: `media` (requires `media_id`), `icon` (requires `icon_name`; optional `icon_type`: `regular` (default), `thin`, `light`, `bold`, `fill`, `duotone`), `emoji` (requires `emoji`), `gif` (requires `gif_id`), `unsplash` (requires `photo_id`), `qr_code` (requires `url`), `pattern` (requires `pattern`), `mascot` (requires `animal` and `mood`; optional `animated`, default `true`) and `hand` (requires `gesture`; optional `animated`). `--background-size` accepts `cover` or `contain`. Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code`, `media_box_pattern`, `media_box_mascot` or `media_box_hand`.
 
 Browse available icon names:
 
@@ -805,6 +809,9 @@ pintomind themes areas <id>                      # theme areas, extensions (with
 pintomind themes set-areas <id> --data '{"*:*:*":{"B":{"style":"accent"}},"*:portrait:*":{"A":{"style":"glass"}}}'
 pintomind themes set-effect <id> snow            # snow, rain, thunderstorm, leaves, hearts, sparkles or none
 pintomind themes preview-url <id>                # signed preview link, valid one hour
+pintomind themes preview-image <id>              # PNG of the preview, saved as theme-<id>-1920x1080.png
+pintomind themes preview-image <id> --width 1080 --height 1920 --out portrait.png
+pintomind themes preview-image <id> --show       # draw it in the terminal (kitty, Ghostty, WezTerm)
 pintomind themes delete <id>
 ```
 

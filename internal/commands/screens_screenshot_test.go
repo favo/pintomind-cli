@@ -41,30 +41,30 @@ func TestPrintScreenshotInfo(t *testing.T) {
 	}
 }
 
-func TestDescribeScreenshotError(t *testing.T) {
+func TestDescribeImageError(t *testing.T) {
 	scopeMessage := "Missing required permission 'screenshot' for scope 'screens'"
 	cases := []struct {
-		err   api.ScreenshotError
+		err   api.ImageError
 		oauth bool
 		want  string
 	}{
-		{api.ScreenshotError{Status: 404, Code: "screenshot_unsupported"}, false, "can't take screenshots"},
-		{api.ScreenshotError{Status: 404, Message: "Not found"}, false, "screen 42 not found"},
-		{api.ScreenshotError{Status: 403, Message: scopeMessage}, true, "Run 'pintomind login' again"},
-		{api.ScreenshotError{Status: 403, Message: scopeMessage}, false, "tick it on the key"},
-		{api.ScreenshotError{Status: 403, Message: "Your role may not take screenshots on this screen"}, true, "Your role may not"},
-		{api.ScreenshotError{Status: 409, Code: "screen_offline"}, false, "is offline"},
-		{api.ScreenshotError{Status: 422, Code: "invalid_size", Message: "Unknown size"}, false, "invalid size"},
-		{api.ScreenshotError{Status: 429, RetryAfter: "60"}, false, "try again in 60 seconds"},
-		{api.ScreenshotError{Status: 502, Code: "screen_unavailable"}, false, "not reachable"},
-		{api.ScreenshotError{Status: 502, Code: "capture_failed"}, false, "failed to take the picture"},
-		{api.ScreenshotError{Status: 502, Code: "too_large"}, false, "--size small"},
-		{api.ScreenshotError{Status: 502, Code: "invalid_picture"}, false, "could not be read"},
-		{api.ScreenshotError{Status: 504, Code: "screenshot_timeout"}, false, "within 25 seconds"},
-		{api.ScreenshotError{Status: 500, Message: "boom"}, false, "API error 500: boom"},
+		{api.ImageError{Status: 404, Code: "screenshot_unsupported"}, false, "can't take screenshots"},
+		{api.ImageError{Status: 404, Message: "Not found"}, false, "screen 42 not found"},
+		{api.ImageError{Status: 403, Message: scopeMessage}, true, "Run 'pintomind login' again"},
+		{api.ImageError{Status: 403, Message: scopeMessage}, false, "tick it on the key"},
+		{api.ImageError{Status: 403, Message: "Your role may not take screenshots on this screen"}, true, "Your role may not"},
+		{api.ImageError{Status: 409, Code: "screen_offline"}, false, "is offline"},
+		{api.ImageError{Status: 422, Code: "invalid_size", Message: "Unknown size"}, false, "invalid size"},
+		{api.ImageError{Status: 429, RetryAfter: "60"}, false, "try again in 60 seconds"},
+		{api.ImageError{Status: 502, Code: "screen_unavailable"}, false, "not reachable"},
+		{api.ImageError{Status: 502, Code: "capture_failed"}, false, "failed to take the picture"},
+		{api.ImageError{Status: 502, Code: "too_large"}, false, "--size small"},
+		{api.ImageError{Status: 502, Code: "invalid_picture"}, false, "could not be read"},
+		{api.ImageError{Status: 504, Code: "screenshot_timeout"}, false, "within 25 seconds"},
+		{api.ImageError{Status: 500, Message: "boom"}, false, "API error 500: boom"},
 	}
 	for _, c := range cases {
-		got := describeScreenshotError("42", &c.err, c.oauth).Error()
+		got := describeImageError("42", &c.err, c.oauth).Error()
 		if !strings.Contains(got, c.want) {
 			t.Errorf("%d %s: got %q, want it to contain %q", c.err.Status, c.err.Code, got, c.want)
 		}

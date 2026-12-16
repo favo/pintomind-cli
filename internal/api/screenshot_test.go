@@ -37,7 +37,7 @@ func TestScreenshotReturnsPictureAndMetadata(t *testing.T) {
 	}
 }
 
-func TestScreenshotErrorCarriesCodeAndRetryAfter(t *testing.T) {
+func TestImageErrorCarriesCodeAndRetryAfter(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Retry-After", "60")
@@ -47,11 +47,49 @@ func TestScreenshotErrorCarriesCodeAndRetryAfter(t *testing.T) {
 	defer server.Close()
 
 	_, err := New(server.URL, "token").Screenshot("42", "large")
-	var se *ScreenshotError
+	var se *ImageError
 	if !errors.As(err, &se) {
-		t.Fatalf("err = %v, want *ScreenshotError", err)
+		t.Fatalf("err = %v, want *ImageError", err)
 	}
 	if se.Status != 502 || se.Code != "too_large" || se.RetryAfter != "60" || se.Message == "" {
 		t.Errorf("got %+v", se)
+	}
+}
+
+func TestThemePreviewImageSendsSizeAndReturnsPNG(t *testing.T) {
+	png := []byte{0x89, 'P', 'N', 'G'}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet || r.URL.Path != "/api/v1/themes/7/preview_image" {
+			t.Errorf("got %s %s", r.Method, r.URL.Path)
+		}
+		if r.URL.Query().Get("width") != "1280" || r.URL.Query().Get("height") != "720" {
+			t.Errorf("query = %s", r.URL.RawQuery)
+		}
+		w.Header().Set("Content-Type", "image/png")
+		_, _ = w.Write(png)
+	}))
+	defer server.Close()
+
+	got, err := New(server.URL, "token").ThemePreviewImage("7", 1280, 720)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(png) {
+		t.Errorf("got %v", got)
+	}
+}
+
+func TestThemePreviewImageError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusServiceUnavailable)
+		_, _ = w.Write([]byte(`{"success":false,"error":"Rendering is not set up","code":"unavailable"}`))
+	}))
+	defer server.Close()
+
+	_, err := New(server.URL, "token").ThemePreviewImage("7", 1920, 1080)
+	var ie *ImageError
+	if !errors.As(err, &ie) || ie.Status != 503 || ie.Code != "unavailable" {
+		t.Fatalf("err = %v", err)
 	}
 }

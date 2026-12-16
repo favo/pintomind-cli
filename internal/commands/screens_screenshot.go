@@ -147,17 +147,17 @@ func printScreenshotInfo(w io.Writer, info screenshotInfo) {
 }
 
 func screenshotError(cmd *cobra.Command, screenID string, err error) error {
-	var se *api.ScreenshotError
+	var se *api.ImageError
 	if !errors.As(err, &se) {
 		if isTimeout(err) {
 			return fmt.Errorf("screen %s: no answer from the server in time; try again", screenID)
 		}
 		return err
 	}
-	return describeScreenshotError(screenID, se, activeIsOAuth(cmd))
+	return describeImageError(screenID, se, activeIsOAuth(cmd))
 }
 
-func describeScreenshotError(screenID string, se *api.ScreenshotError, oauth bool) error {
+func describeImageError(screenID string, se *api.ImageError, oauth bool) error {
 	switch se.Status {
 	case http.StatusNotFound:
 		if se.Code == "screenshot_unsupported" {

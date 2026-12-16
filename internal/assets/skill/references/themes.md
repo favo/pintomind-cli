@@ -17,6 +17,7 @@ pintomind themes list --page 2 --per-page 50
 pintomind themes show <id>                 # full JSON: attributes, areas, theme_areas, theme_extensions (with ids), preview_url
 pintomind themes areas <id>                # theme areas, extensions and the area mapping as tables, with ids
 pintomind themes preview-url <id>          # signed preview link, valid one hour, no login needed
+pintomind themes preview-image <id> [--width 1920 --height 1080] [--out x.png] [--show]   # PNG of the preview (first render up to 45 s; 20 a minute)
 pintomind themes stats
 pintomind themes schema                    # JSON schema of the theme fields
 pintomind themes create --data '{"name":"My theme","font_family_header_id":1,"font_family_body_id":2,"background_color":"#1a1a2e","text_color":"#ffffff"}'

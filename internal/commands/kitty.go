@@ -56,6 +56,15 @@ func showJPEGInTerminal(w io.Writer, jpegData []byte, term terminalSize) error {
 	return writeKittyImage(w, buf.Bytes(), cols, rows)
 }
 
+func showPNGInTerminal(w io.Writer, pngData []byte, term terminalSize) error {
+	cfg, err := png.DecodeConfig(bytes.NewReader(pngData))
+	if err != nil {
+		return fmt.Errorf("could not read the picture: %w", err)
+	}
+	cols, rows := fitCells(image.Rect(0, 0, cfg.Width, cfg.Height), term)
+	return writeKittyImage(w, pngData, cols, rows)
+}
+
 // fitCells returns the cell box to scale the image into, or zeros to draw it at its own size.
 func fitCells(bounds image.Rectangle, term terminalSize) (cols, rows int) {
 	if term.Cols <= 0 {
