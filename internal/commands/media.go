@@ -312,7 +312,8 @@ func newMediaUploadCmd() *cobra.Command {
 		Short: "Upload a file or URL to a media collection",
 		Example: `  pintomind media upload 42 ./cat.jpg --name "Cat photo"
   pintomind media upload 42 https://example.com/cat.jpg --name "Cat photo"
-  pintomind media upload 42 ./deck.pdf --wait   # pages are extracted automatically in image/video collections`,
+  pintomind media upload 42 ./deck.pdf --wait   # pages are extracted automatically in image/video collections
+  pintomind media upload 42 ./slides.pptx --wait   # Office and OpenDocument files too, where the server converts them`,
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a := app(cmd)

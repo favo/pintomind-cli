@@ -35,6 +35,7 @@ func NewThemesCmd() *cobra.Command {
 	cmd.AddCommand(newThemesSetAreasCmd())
 	cmd.AddCommand(newThemesSetEffectCmd())
 	cmd.AddCommand(newThemesPreviewURLCmd())
+	cmd.AddCommand(newThemesPreviewImageCmd())
 	cmd.AddCommand(newThemesSetMediaBoxCmd("background"))
 	cmd.AddCommand(newThemesSetMediaBoxCmd("logo"))
 	cmd.AddCommand(newThemesDeleteCmd())

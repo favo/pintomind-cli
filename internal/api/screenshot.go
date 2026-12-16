@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"strconv"
 	"strings"
 	"time"
@@ -19,14 +20,14 @@ type Screenshot struct {
 	TakenAt string
 }
 
-type ScreenshotError struct {
+type ImageError struct {
 	Status     int
 	Code       string
 	Message    string
 	RetryAfter string
 }
 
-func (e *ScreenshotError) Error() string {
+func (e *ImageError) Error() string {
 	if e.Message == "" {
 		return fmt.Sprintf("API error %d", e.Status)
 	}
@@ -47,15 +48,7 @@ func (c *Client) Screenshot(screenID, size string) (*Screenshot, error) {
 	}
 
 	if status >= 400 {
-		var payload struct {
-			Error string `json:"error"`
-			Code  string `json:"code"`
-		}
-		_ = json.Unmarshal(data, &payload)
-		if payload.Error == "" {
-			payload.Error = apiErrorMessage(status, data)
-		}
-		return nil, &ScreenshotError{Status: status, Code: payload.Code, Message: payload.Error, RetryAfter: header.Get("Retry-After")}
+		return nil, newImageError(status, header, data)
 	}
 
 	if ct := header.Get("Content-Type"); ct != "" && !isJPEG(ct) {
@@ -71,6 +64,18 @@ func (c *Client) Screenshot(screenID, size string) (*Screenshot, error) {
 		Size:    header.Get("X-Screenshot-Size"),
 		TakenAt: header.Get("X-Screenshot-Taken-At"),
 	}, nil
+}
+
+func newImageError(status int, header http.Header, data []byte) *ImageError {
+	var payload struct {
+		Error string `json:"error"`
+		Code  string `json:"code"`
+	}
+	_ = json.Unmarshal(data, &payload)
+	if payload.Error == "" {
+		payload.Error = apiErrorMessage(status, data)
+	}
+	return &ImageError{Status: status, Code: payload.Code, Message: payload.Error, RetryAfter: header.Get("Retry-After")}
 }
 
 func isJPEG(contentType string) bool {

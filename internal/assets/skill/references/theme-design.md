@@ -80,6 +80,9 @@ Look before you call it done, in landscape and portrait.
 
 1. `pintomind themes preview-url <id>` gives a link to a preview of the theme on sample content that
    works without logging in for an hour. Open it (or show it to the user) at 16:9 and 9:16.
+   `pintomind themes preview-image <id> --out landscape.png` and
+   `pintomind themes preview-image <id> --width 1080 --height 1920 --out portrait.png` save PNGs you can look at
+   yourself.
 2. Check every text against what is behind it: the background, each mapped theme area, cards.
    Aim for 7:1. Over a background image, judge the brightest part of the image behind the text,
    not its average.

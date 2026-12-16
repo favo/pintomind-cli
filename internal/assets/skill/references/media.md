@@ -27,6 +27,7 @@ pintomind media show <id>
 pintomind media upload <collection-id> ./photo.jpg --name "Lobby photo"
 pintomind media upload <collection-id> https://example.com/photo.jpg --name "Lobby photo"
 pintomind media upload <collection-id> ./deck.pdf --wait   # a PDF in an image or video collection becomes one image per page
+pintomind media upload <collection-id> ./slides.pptx --wait   # Word, Excel, PowerPoint and OpenDocument files too, where the server converts documents
 pintomind media update <id> --name "Updated name"
 pintomind media update <id> --collection-id <target-collection-id>
 pintomind media delete <id>
@@ -45,6 +46,9 @@ pintomind tasks show <task-id>
 pintomind tasks wait <task-id>                          # poll until done, print the media ids
 pintomind media create <collection-id> --source <signed-id> --wait   # from a POST /direct_uploads signed_id
 ```
+
+A failed task gives an `error`: `too_many_pages` (the document has more pages than allowed), `no_pages` (no pages
+could be made from the document) or `transcoding_failed` (the video could not be processed).
 
 ## Media Boxes
 
@@ -82,6 +86,8 @@ pintomind media-boxes create gif --gif-id xT9IgG50Fb7Mi0only
 pintomind media-boxes create unsplash --photo-id abc123 --background-size cover
 pintomind media-boxes create qr-code --url https://example.com
 pintomind media-boxes create pattern --pattern radial     # bokha, polygon, tiles or radial
+pintomind media-boxes create mascot --animal cat --mood party        # animated animal; --still for the resting pose
+pintomind media-boxes create hand --gesture wave                     # animated hand gesture; --still for the resting pose
 
 # Update/delete boxes
 pintomind media-boxes update <id> --data '{"icon_name":"fire"}'
@@ -122,8 +128,10 @@ Removing a box ID from a plain post update deletes the orphaned box. For poster 
 | `unsplash` | `photo_id` (URL and author data auto-fetched from Unsplash) | `background_size` (default `"cover"`), `x`, `y`, `background_fill_type` |
 | `qr_code` | `url` (URL to encode) | `relative_size` (default `0.9`) |
 | `pattern` | `pattern`: `bokha`, `polygon`, `tiles` or `radial` (a theme background pattern over a colour) | |
+| `mascot` | `animal`: `rooster`, `bear`, `dog`, `cat`, `pig`, `penguin`, `fox`, `rabbit`, `frog`; `mood`: `neutral`, `sleepy`, `love`, `cool`, `crying`, `mind_blown`, `star_struck`, `party`, `silly` | `animated` (default `true`; `false` shows the resting pose) |
+| `hand` | `gesture`: `wave`, `pointing`, `thumbs_up`, `fingers_crossed`, `heart`, `one_way` (index finger up), `point_right`, `point_down`, `point_left`, `rock_on`, `fist` | `animated` (default `true`) |
 
-Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code` or `media_box_pattern`.
+Inspect exact fields with `pintomind schemas show media_box_image`, `media_box_icon`, `media_box_emoji`, `media_box_gif`, `media_box_unsplash`, `media_box_qr_code`, `media_box_pattern`, `media_box_mascot` or `media_box_hand`.
 
 ## Icons, emojis, Unsplash and Giphy
 
